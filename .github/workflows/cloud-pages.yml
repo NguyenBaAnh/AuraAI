@@ -31,6 +31,7 @@ jobs:
         run: |
           node --check cloud/site/app.mjs
           node --check cloud/site/connected.mjs
+          node --check cloud/site/hybrid.mjs
           node --check cloud/site/pwa.mjs
           node --check cloud/site/sw.js
       - uses: actions/configure-pages@v5

@@ -43,14 +43,14 @@ export function makeHandler({verify=verifyIdentity,clock=()=>new Date()}={}){ret
     if(origin&&!allowed.includes(origin))throw new HttpError(403,'Origin not allowed');
     if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
     const path=new URL(req.url).pathname;
-    if(path==='/health'&&req.method==='GET')return reply({version:'1.3.0',service:'aura-cloud',configured:!!(env.OWNER_UID&&!env.OWNER_UID.startsWith('REPLACE_')&&env.FIREBASE_PROJECT&&!env.FIREBASE_PROJECT.startsWith('REPLACE_')&&env.AI&&env.QUOTA),model:MODEL,identity:true});
+    if(path==='/health'&&req.method==='GET')return reply({version:'1.4.0',service:'aura-cloud',configured:!!(env.OWNER_UID&&!env.OWNER_UID.startsWith('REPLACE_')&&env.FIREBASE_PROJECT&&!env.FIREBASE_PROJECT.startsWith('REPLACE_')&&env.AI&&env.QUOTA),model:MODEL,identity:true});
     if(!['/v1/chat','/v1/quota','/v1/identity','/v1/sessions','/v1/sessions/create','/v1/sessions/revoke','/v1/sessions/revoke-others'].includes(path))throw new HttpError(404,'Not found');
     if(!env.OWNER_UID||env.OWNER_UID.startsWith('REPLACE_')||!env.FIREBASE_PROJECT||env.FIREBASE_PROJECT.startsWith('REPLACE_')||!env.QUOTA||!env.AI)throw new HttpError(503,'Cloud chua cau hinh.');
     const m=/^Bearer ([^ ]+)$/.exec(req.headers.get('Authorization')||'');if(!m)throw new HttpError(401,'Dang nhap truoc khi su dung.');
     const epoch=Math.floor(clock().getTime()/1000);
     let identity;try{identity=await verify(m[1],env.FIREBASE_PROJECT);}catch{throw new HttpError(401,'Phien dang nhap Firebase khong hop le.');}
     if(!identity||identity.uid!==env.OWNER_UID)throw new HttpError(403,'Tai khoan chua duoc cap quyen.');
-    if(path==='/v1/identity'&&req.method==='GET')return reply({uid:identity.uid,version:'1.3.0'});
+    if(path==='/v1/identity'&&req.method==='GET')return reply({uid:identity.uid,version:'1.4.0'});
     if(path==='/v1/sessions/create'&&req.method==='POST')return reply(await createSession(env.QUOTA,identity,await readBody(req),epoch),201);
     const current=await requireSession(env.QUOTA,identity,req.headers.get('X-Aura-Session'),epoch);
     if(path==='/v1/sessions'&&req.method==='GET')return reply(await listSessions(env.QUOTA,identity.uid,current,epoch));
