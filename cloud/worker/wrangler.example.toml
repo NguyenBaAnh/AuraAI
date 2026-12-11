@@ -1,0 +1,20 @@
+name = "aura-ai-cloud"
+main = "src/index.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+FIREBASE_PROJECT = "REPLACE_PROJECT_ID"
+OWNER_UID = "REPLACE_OWNER_UID"
+ALLOWED_ORIGINS = "https://REPLACE_USERNAME.github.io,http://127.0.0.1:8780"
+DAILY_LIMIT = "20"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "QUOTA"
+database_name = "aura-quota"
+database_id = "REPLACE_D1_DATABASE_ID"
+migrations_dir = "migrations"
