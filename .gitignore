@@ -27,3 +27,7 @@ cloud/worker/wrangler.toml
 cloud/firebase/firebase-debug.log
 *-service-account*.json
 *-serviceAccount*.json
+*.bak
+.venv_before_repair_*/
+*.sqlite3*
+*.db*

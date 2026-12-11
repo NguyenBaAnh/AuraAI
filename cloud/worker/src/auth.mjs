@@ -11,7 +11,7 @@ async function keys(force=false){
   const ttl=Math.min(3600,Number(/max-age=(\d+)/.exec(res.headers.get('cache-control')||'')?.[1]||300));
   cache=body.keys;expires=Date.now()+ttl*1000;return cache;
 }
-export async function verifyToken(token, project, getKeys=keys, now=Math.floor(Date.now()/1000)){
+export async function verifyIdentity(token, project, getKeys=keys, now=Math.floor(Date.now()/1000)){
   if(typeof token!=='string'||token.length>8192||!project)throw Error('invalid token');
   const parts=token.split('.');if(parts.length!==3)throw Error('invalid token');
   const h=decode(parts[0]),p=decode(parts[1]);
@@ -22,5 +22,7 @@ export async function verifyToken(token, project, getKeys=keys, now=Math.floor(D
   if(!jwk)throw Error('unknown key');
   const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
   if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,bytes(parts[2]),new TextEncoder().encode(parts.slice(0,2).join('.'))))throw Error('invalid signature');
-  return p.sub;
+  return {uid:p.sub,authTime:p.auth_time,expires:p.exp};
 }
+
+export async function verifyToken(...args){return (await verifyIdentity(...args)).uid;}
