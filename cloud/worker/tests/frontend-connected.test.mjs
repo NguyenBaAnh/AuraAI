@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {chooseMemories,boundedPayload} from '../../site/connected.mjs';
+test('conflicting keys excluded, max four memory items',()=>{const m=[{key:'x',value:'one',category:'fact'},{key:'x',value:'two',category:'fact'},...Array.from({length:6},(_,i)=>({key:'k'+i,value:'hello',category:'preference'}))];const r=chooseMemories(m,'hello');assert.equal(r.length,4);assert.ok(r.every(x=>!x.startsWith('x:')));});
+test('multibyte payload trims optional context without truncating message',()=>{const p={text:'あ'.repeat(2000),history:Array.from({length:6},(_,i)=>({role:i%2?'assistant':'user',content:'あ'.repeat(1000)})),memory:Array(4).fill('あ'.repeat(400)),profile:{name:'Aura',personality:'あ'.repeat(1000),language:'ja-JP'}};const q=boundedPayload(p);assert.equal(q.text.length,2000);assert.ok(Buffer.byteLength(JSON.stringify(q))<=11000);assert.equal(q.history.length%2,0);});
